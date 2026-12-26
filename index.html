@@ -2,84 +2,2280 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1D1A16">
-  <title>Coming Soon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#030613">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>The Constellation Lock</title>
+
+  <!-- Celestial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
+    :root {
+      --bg-void: #030613;
+      --bg-mid: #091128;
+      --bg-nebula: #0F1D3A;
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+
+      --cyan: #38BDF8;
+      --cyan-soft: rgba(56, 189, 248, 0.25);
+      --cyan-glow: rgba(56, 189, 248, 0.55);
+      --comet: #FDE68A;
+      --comet-glow: rgba(253, 230, 138, 0.65);
+      --crimson: #FB7185;
+      --crimson-glow: rgba(251, 113, 133, 0.55);
+
+      --glass-bg: rgba(15, 29, 58, 0.65);
+      --glass-border: rgba(148, 163, 184, 0.22);
+      --glass-highlight: rgba(56, 189, 248, 0.28);
+
+      --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+      --font-riddle: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100dvh;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
       background:
-        radial-gradient(circle at 50% 18%, rgba(181, 134, 54, 0.16), transparent 56%),
-        linear-gradient(180deg, #27221C 0%, #1B1713 100%);
-      color: #FAF6EE;
-      font-family: Georgia, 'Times New Roman', serif;
+        radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.14), transparent 46%),
+        radial-gradient(circle at 82% 76%, rgba(99, 102, 241, 0.13), transparent 50%),
+        linear-gradient(180deg, var(--bg-void) 0%, var(--bg-mid) 52%, var(--bg-nebula) 100%);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+    }
+
+    #starfield-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #app {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    /* Screens */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+      opacity: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .screen.active {
       display: flex;
+      animation: screenFadeIn 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow:
+        0 18px 46px rgba(2, 6, 23, 0.58),
+        inset 0 1px 0 rgba(241, 245, 249, 0.08);
+    }
+
+    /* ================================================================
+       SCREEN 1: RIDDLE & LAUNCH VIEW
+       ================================================================ */
+    #screen-riddle {
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .riddle-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .hero-header {
+      text-align: center;
+      padding-top: 6px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .eyebrow-star {
+      width: 14px;
+      height: 14px;
+      filter: drop-shadow(0 0 6px var(--cyan-glow));
+    }
+
+    .main-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(1.55rem, 6.2vw, 2.15rem);
+      line-height: 1.16;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
+    }
+
+    .riddle-card {
+      padding: 26px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .riddle-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.65), transparent);
+    }
+
+    .riddle-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      color: var(--comet);
+      font-size: 0.72rem;
+    }
+
+    .riddle-ornament span {
+      width: 42px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.45), transparent);
+    }
+
+    .riddle-stanza {
+      margin: 0;
+      font-family: var(--font-riddle);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.16rem, 4.4vw, 1.32rem);
+      line-height: 1.56;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .riddle-stanza + .riddle-stanza {
+      margin-top: 16px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      color: #E2F2FE;
+    }
+
+    .launch-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .micro-instruction {
+      margin: 0;
+      text-align: center;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      padding: 0 6px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      background:
+        linear-gradient(135deg, rgba(14, 116, 144, 0.92) 0%, rgba(3, 105, 161, 0.92) 55%, rgba(30, 64, 175, 0.92) 100%);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.94rem;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow:
+        0 8px 28px rgba(56, 189, 248, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 120ms ease, box-shadow 180ms ease, filter 180ms ease;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        0 10px 34px rgba(56, 189, 248, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .cta-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* ================================================================
+       SCREEN 2: INTERACTIVE STAR GRID (GAME VIEW)
+       ================================================================ */
+    #screen-game {
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    }
+
+    .game-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 29, 58, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+
+    .pill-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .pill-btn.is-muted {
+      color: var(--text-secondary);
+      opacity: 0.72;
+    }
+
+    .status-readout {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 180ms ease;
+    }
+
+    .status-readout.is-error {
+      color: var(--crimson);
+    }
+
+    .status-readout.is-win {
+      color: var(--comet);
+    }
+
+    .canvas-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: min(100%, 420px, 56dvh);
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(15, 29, 58, 0.62) 0%, rgba(3, 6, 19, 0.84) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow:
+        0 20px 50px rgba(2, 6, 23, 0.68),
+        inset 0 0 36px rgba(56, 189, 248, 0.08);
+      overflow: hidden;
+    }
+
+    .canvas-frame.is-error {
+      border-color: rgba(251, 113, 133, 0.65);
+      box-shadow:
+        0 0 32px rgba(251, 113, 133, 0.25),
+        inset 0 0 32px rgba(251, 113, 133, 0.14);
+    }
+
+    .canvas-frame.is-win {
+      border-color: rgba(253, 230, 138, 0.72);
+      box-shadow:
+        0 0 42px rgba(56, 189, 248, 0.35),
+        0 0 22px rgba(253, 230, 138, 0.25),
+        inset 0 0 36px rgba(253, 230, 138, 0.12);
+    }
+
+    #grid-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ready-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .ready-badge.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ready-badge span {
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(3, 6, 19, 0.78);
+      border: 1px solid rgba(253, 230, 138, 0.52);
+      color: var(--comet);
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      box-shadow: 0 0 24px rgba(253, 230, 138, 0.26);
+    }
+
+    /* Horizontal Tilt Gauge */
+    .tilt-gauge-wrap {
+      width: min(100%, 340px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tilt-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 29, 58, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      overflow: hidden;
+    }
+
+    .tilt-deadzone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 33.33%;
+      right: 33.33%;
+      background: rgba(148, 163, 184, 0.08);
+      border-left: 1px dashed rgba(148, 163, 184, 0.35);
+      border-right: 1px dashed rgba(148, 163, 184, 0.35);
+    }
+
+    .tilt-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--text-primary);
+      box-shadow: 0 0 10px rgba(241, 245, 249, 0.65);
+      transition: left 90ms linear, background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .tilt-dot.is-active {
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+
+    .tilt-labels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+    }
+
+    .tilt-queued-label {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    /* Failsafe Controls */
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ctrl-btn {
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 29, 58, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: transform 90ms ease, border-color 140ms ease, background 140ms ease, color 140ms ease;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn.is-queued {
+      border-color: rgba(56, 189, 248, 0.75);
+      background: rgba(56, 189, 248, 0.18);
+      color: #E0F2FE;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
+    .ctrl-btn-reset {
+      padding: 10px 16px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .ctrl-btn-reset:hover {
+      color: var(--text-primary);
+      border-color: rgba(148, 163, 184, 0.42);
+    }
+
+    /* ================================================================
+       SCREEN 3: UNLOCKED STATE / GRAB THE MOUSE
+       ================================================================ */
+    #screen-unlocked {
+      position: relative;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .unlocked-ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .ambient-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .ambient-ring.ring-outer {
+      width: min(115vw, 680px);
+      height: min(115vw, 680px);
+      border-style: dashed;
+      border-color: rgba(56, 189, 248, 0.24);
+      animation: slowSpin 42s linear infinite;
+    }
+
+    .ambient-ring.ring-inner {
+      width: min(78vw, 460px);
+      height: min(78vw, 460px);
+      border-color: rgba(253, 230, 138, 0.22);
+      animation: slowSpinReverse 28s linear infinite;
+    }
+
+    .ambient-glow {
+      width: min(92vw, 520px);
+      height: min(92vw, 520px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(253, 230, 138, 0.08) 42%, transparent 72%);
+      animation: ambientBreath 4.6s ease-in-out infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes slowSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes ambientBreath {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    /* FX Layer for Fading Tracks, Star Sparks & Tap Ripples */
+    .mouse-fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .mouse-track {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(148, 163, 184, 0.36) 0%, rgba(148, 163, 184, 0.1) 62%, transparent 100%);
+      animation: trackFade 1.1s ease-out forwards;
+    }
+
+    @keyframes trackFade {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(0.45); opacity: 0; }
+    }
+
+    .tap-ripple {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      margin-left: -12px;
+      margin-top: -12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      animation: rippleExpand 520ms cubic-bezier(0.18, 0.82, 0.32, 1) forwards;
+    }
+
+    @keyframes rippleExpand {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(3.4); opacity: 0; }
+    }
+
+    .star-spark {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FEF3C7, #FDE68A);
+      box-shadow: 0 0 8px rgba(253, 230, 138, 0.72);
+      opacity: 0;
+      animation: sparkDrift var(--dur, 2.2s) cubic-bezier(0.16, 0.84, 0.44, 1) var(--delay, 0s) forwards;
+    }
+
+    .star-spark.is-cyan {
+      background: radial-gradient(circle, #E0F2FE, #38BDF8);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.72);
+    }
+
+    @keyframes sparkDrift {
+      0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+      18% { opacity: 0.95; }
+      100% { transform: translate(var(--dx, 0px), var(--dy, -90px)) scale(0.2); opacity: 0; }
+    }
+
+    .unlocked-shell {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      max-width: 420px;
+      margin: auto;
+      padding: 32px 24px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .s-badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(15, 29, 58, 0.55) 70%);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      box-shadow:
+        0 0 36px rgba(56, 189, 248, 0.28),
+        inset 0 0 22px rgba(253, 230, 138, 0.14);
+    }
+
+    .s-badge svg {
+      width: 62px;
+      height: 62px;
+      overflow: visible;
+    }
+
+    .s-badge-path {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 6px var(--cyan-glow));
+    }
+
+    .s-badge-star {
+      fill: var(--comet);
+      filter: drop-shadow(0 0 5px var(--comet-glow));
+    }
+
+    .unlocked-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: #BAE6FD;
+    }
+
+    .congrats-title {
+      margin: 2px 0 0;
+      font-family: var(--font-riddle);
+      font-weight: 600;
+      font-size: clamp(2.25rem, 8.8vw, 2.9rem);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      color: var(--comet);
+      text-shadow: 0 0 24px rgba(253, 230, 138, 0.34);
+    }
+
+    .congrats-subtitle {
+      margin: 0;
+      font-family: var(--font-riddle);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.22rem, 4.6vw, 1.46rem);
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .congrats-whisper {
+      margin-top: 2px;
+      min-height: 1.2em;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      transition: opacity 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .congrats-whisper.is-tease {
+      color: var(--comet);
+      transform: scale(1.03);
+    }
+
+    .replay-link {
+      margin-top: 2px;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      padding: 6px 10px;
+      transition: color 150ms ease;
+    }
+
+    .replay-link:hover {
+      color: var(--cyan);
+    }
+
+    /* Rapidly Scurrying Dark Grey Silhouette Mouse */
+    .roaming-mouse {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      width: clamp(72px, 18vw, 96px);
+      height: auto;
+      transform-origin: center center;
+      will-change: transform;
+      cursor: pointer;
+      pointer-events: auto;
+      filter: drop-shadow(0 5px 12px rgba(2, 6, 23, 0.72)) drop-shadow(0 0 7px rgba(186, 230, 253, 0.24));
+    }
+
+    .mouse-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .mouse-tail-pivot {
+      transform-box: view-box;
+      transform-origin: 55px 28px;
+      animation: mouseTailWag 90ms ease-in-out infinite alternate;
+    }
+
+    .mouse-tail {
+      fill: none;
+      stroke: #B8C1CE;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes mouseTailWag {
+      0% { transform: rotate(-20deg); }
+      100% { transform: rotate(20deg); }
+    }
+
+    .mouse-silhouette {
+      fill: #4E525B;
+      stroke: #CBD5E1;
+      stroke-width: 1.9;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .mouse-ear-line {
+      fill: none;
+      stroke: #A7B1C0;
+      stroke-width: 1.2;
+      stroke-linecap: round;
+    }
+
+    .mouse-whiskers line {
+      stroke: #B8C1CE;
+      stroke-width: 1;
+      stroke-linecap: round;
+      opacity: 0.9;
+    }
+
+    /* ================================================================
+       RIDDLE PEEK MODAL (Screen 2)
+       ================================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(3, 6, 19, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
 
-    .card {
-      width: 100%;
-      max-width: 420px;
-      padding: 40px 28px;
-      text-align: center;
-      background: rgba(42, 35, 29, 0.92);
-      border: 1px solid rgba(244, 220, 162, 0.45);
-      outline: 1px solid rgba(181, 134, 54, 0.28);
-      outline-offset: -6px;
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    .ornament {
+    .modal-backdrop.open {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 60%;
-      margin: 0 auto 18px;
-      color: #F4DCA2;
-      font-size: 0.75rem;
+      animation: screenFadeIn 200ms ease forwards;
     }
 
-    .ornament span {
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(244, 220, 162, 0.5), transparent);
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 24px 20px 18px;
+      text-align: center;
     }
 
-    h1 {
-      margin: 0;
-      font-size: clamp(1.9rem, 7vw, 2.4rem);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #F4DCA2;
+    .modal-title {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      letter-spacing: 0.16em;
+      color: var(--cyan);
     }
 
-    p {
-      margin: 14px 0 0;
-      font-size: 1rem;
-      line-height: 1.5;
-      color: #D9C6A3;
-      letter-spacing: 0.02em;
+    .modal-close {
+      margin-top: 18px;
+      width: 100%;
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="ornament" aria-hidden="true">
-      <span></span><em>&diams;</em><span></span>
-    </div>
-    <h1>Coming Soon</h1>
-    <p>This phase isn&rsquo;t open yet. Check back soon.</p>
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+  <main id="app">
+    <!-- ============================================================
+         SCREEN 1: RIDDLE & LAUNCH VIEW
+         ============================================================ -->
+    <section id="screen-riddle" class="screen active" aria-label="The Constellation Lock Riddle">
+      <div class="riddle-shell">
+        <header class="hero-header">
+          <div class="eyebrow">
+            <svg class="eyebrow-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 1.5l2.6 7.9L22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6L12 1.5z"/>
+            </svg>
+            <span>CELESTIAL LOCK</span>
+          </div>
+          <h1 class="main-title">THE CONSTELLATION LOCK</h1>
+        </header>
+
+        <!-- Riddle answer (host reference only): Shadow -> trace letter S -->
+        <article class="glass-card riddle-card" aria-label="Riddle">
+          <div class="riddle-ornament" aria-hidden="true">
+            <span></span>&#10022;<span></span>
+          </div>
+          <p class="riddle-stanza">
+            Two loyal souls await your return,<br>
+            With paws on the floor and treats to earn.<br>
+            One is a friendly ghost, nose to the ground,<br>
+            Chasing every scent with a baying sound.<br>
+            The other stands tall, your dark-coated guard,<br>
+            Alert and fierce in the quiet yard.
+          </p>
+          <p class="riddle-stanza">
+            To unlock the stars, trace the first letter&rsquo;s bend&mdash;<br>
+            Of the one who follows you, even in the sun, till the end.
+          </p>
+        </article>
+
+        <div class="launch-area">
+          <p class="micro-instruction">
+            Hold your phone flat like a compass. Tilt left or right to steer the star.
+          </p>
+          <button type="button" id="btn-start" class="cta-btn">
+            <span>CREATE CONSTELLATION</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 2: INTERACTIVE STAR GRID (GAME VIEW)
+         ============================================================ -->
+    <section id="screen-game" class="screen" aria-label="Interactive Star Grid">
+      <div class="game-shell">
+        <header class="top-bar">
+          <button type="button" id="btn-view-riddle" class="pill-btn" aria-label="View Riddle">
+            <span>View Riddle</span>
+          </button>
+          <div id="status-readout" class="status-readout" aria-live="polite">
+            HOLD PHONE FLAT
+          </div>
+          <button type="button" id="btn-mute" class="pill-btn" title="Toggle sound" aria-label="Toggle sound">
+            <span id="mute-label">SFX On</span>
+          </button>
+        </header>
+
+        <div class="canvas-stage">
+          <div id="canvas-frame" class="canvas-frame">
+            <canvas id="grid-canvas" aria-label="3 by 3 Star Grid"></canvas>
+            <div id="ready-badge" class="ready-badge" aria-hidden="true">
+              <span id="ready-text">READY</span>
+            </div>
+          </div>
+
+          <div class="tilt-gauge-wrap" aria-label="Tilt Gauge">
+            <div class="tilt-track">
+              <div class="tilt-deadzone"></div>
+              <div id="tilt-dot" class="tilt-dot"></div>
+            </div>
+            <div class="tilt-labels">
+              <span>TILT L</span>
+              <span id="tilt-queued-label" class="tilt-queued-label">STRAIGHT</span>
+              <span>TILT R</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="controls-row">
+          <button type="button" id="btn-left" class="ctrl-btn">&#9668; TURN LEFT</button>
+          <button type="button" id="btn-reset" class="ctrl-btn ctrl-btn-reset">RESET</button>
+          <button type="button" id="btn-right" class="ctrl-btn">TURN RIGHT &#9658;</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 3: UNLOCKED STATE / GRAB THE MOUSE
+         ============================================================ -->
+    <section id="screen-unlocked" class="screen" aria-label="Congratulations">
+      <div class="unlocked-ambient" aria-hidden="true">
+        <div class="ambient-ring ring-outer"></div>
+        <div class="ambient-ring ring-inner"></div>
+        <div class="ambient-glow"></div>
+      </div>
+
+      <div id="mouse-fx-layer" class="mouse-fx-layer" aria-hidden="true"></div>
+
+      <!-- Roaming Dark Grey Silhouette Mouse with Wiggly Tail -->
+      <div id="roaming-mouse" class="roaming-mouse" aria-hidden="true">
+        <svg viewBox="0 0 130 56" class="mouse-svg">
+          <g class="mouse-tail-pivot">
+            <path class="mouse-tail"
+              d="M 55 28 C 44 21, 34 36, 22 26 C 14 19, 7 25, 2 29" />
+          </g>
+          <path class="mouse-silhouette"
+            d="M 52 28
+               C 52 17, 63 11, 78 13
+               C 84 14, 88 15.5, 92 17
+               C 90 12.5, 92 8.5, 96 8.5
+               C 99.5 8.5, 101.5 12, 100.5 16.5
+               C 106 19, 112 23, 119 28
+               C 112 33, 106 37, 100.5 39.5
+               C 101.5 44, 99.5 47.5, 96 47.5
+               C 92 47.5, 90 43.5, 92 39
+               C 88 40.5, 84 42, 78 43
+               C 63 45, 52 39, 52 28 Z" />
+          <path class="mouse-ear-line" d="M 93.5 15.5 C 94.5 12, 97.5 12, 98.5 15.5" />
+          <path class="mouse-ear-line" d="M 93.5 40.5 C 94.5 44, 97.5 44, 98.5 40.5" />
+          <g class="mouse-whiskers">
+            <line x1="115" y1="26" x2="127" y2="20" />
+            <line x1="116" y1="27.5" x2="128" y2="26.5" />
+            <line x1="115" y1="30" x2="127" y2="36" />
+            <line x1="116" y1="28.5" x2="128" y2="29.5" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="glass-card unlocked-shell">
+        <div class="s-badge" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <polyline class="s-badge-path" points="16,84 50,84 84,84 84,50 50,50 16,50 16,16 50,16 84,16"/>
+            <circle class="s-badge-star" cx="16" cy="84" r="4"/>
+            <circle class="s-badge-star" cx="50" cy="84" r="3.4"/>
+            <circle class="s-badge-star" cx="84" cy="84" r="3.6"/>
+            <circle class="s-badge-star" cx="84" cy="50" r="3.6"/>
+            <circle class="s-badge-star" cx="50" cy="50" r="3.4"/>
+            <circle class="s-badge-star" cx="16" cy="50" r="3.6"/>
+            <circle class="s-badge-star" cx="16" cy="16" r="3.6"/>
+            <circle class="s-badge-star" cx="50" cy="16" r="3.4"/>
+            <circle class="s-badge-star" cx="84" cy="16" r="4.8"/>
+          </svg>
+        </div>
+
+        <div class="unlocked-pill">SHADOW&rsquo;S PATH UNLOCKED</div>
+        <h2 class="congrats-title">Congratulations!</h2>
+        <p class="congrats-subtitle">Grab the mouse for the next phase&hellip;</p>
+
+        <div class="congrats-whisper" id="congrats-whisper" aria-live="polite"></div>
+
+        <button type="button" id="btn-replay" class="replay-link">Replay Constellation</button>
+      </div>
+    </section>
   </main>
+
+  <!-- Peek Riddle Modal -->
+  <div id="riddle-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-riddle-title">
+    <div class="glass-card modal-card">
+      <h2 id="modal-riddle-title" class="modal-title">THE RIDDLE</h2>
+      <p class="riddle-stanza">
+        Two loyal souls await your return,<br>
+        With paws on the floor and treats to earn.<br>
+        One is a friendly ghost, nose to the ground,<br>
+        Chasing every scent with a baying sound.<br>
+        The other stands tall, your dark-coated guard,<br>
+        Alert and fierce in the quiet yard.
+      </p>
+      <p class="riddle-stanza">
+        To unlock the stars, trace the first letter&rsquo;s bend&mdash;<br>
+        Of the one who follows you, even in the sun, till the end.
+      </p>
+      <button type="button" id="btn-close-riddle" class="cta-btn modal-close">
+        <span>RESUME</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ==============================================================
+         Constants & Target Constellation ("S" for Shadow)
+         ============================================================== */
+      const GRID_SIZE = 3;
+      const STEP_DURATION_MS = 900;     // Time to glide between adjacent stars
+      const READY_DELAY_MS = 900;       // Brief grace beat before first move
+      const RETRY_DELAY_MS = 1200;      // Delay after broken path flash
+      const WIN_TRANSITION_MS = 1500;   // Delay after particle burst before Screen 3
+      const TILT_THRESHOLD_DEG = 15;    // +/- gamma degrees to trigger turn
+      const TILT_GRACE_AFTER_NODE = 200;// Avoid accidental instant double-turn
+
+      const TARGET_PATH = [
+        { col: 0, row: 2 }, // Start (Bottom-Left)
+        { col: 1, row: 2 }, // Right
+        { col: 2, row: 2 }, // Right (Bottom-Right) -> Tilt Left (Up)
+        { col: 2, row: 1 }, // Up (Middle-Right) -> Tilt Left (Left)
+        { col: 1, row: 1 }, // Left (Center)
+        { col: 0, row: 1 }, // Left (Middle-Left) -> Tilt Right (Up)
+        { col: 0, row: 0 }, // Up (Top-Left) -> Tilt Right (Right)
+        { col: 1, row: 0 }, // Right
+        { col: 2, row: 0 }  // End (Top-Right)
+      ];
+
+      /* ==============================================================
+         DOM Cache
+         ============================================================== */
+      const screens = {
+        riddle: document.getElementById('screen-riddle'),
+        game: document.getElementById('screen-game'),
+        unlocked: document.getElementById('screen-unlocked')
+      };
+
+      const btnStart = document.getElementById('btn-start');
+      const btnViewRiddle = document.getElementById('btn-view-riddle');
+      const btnCloseRiddle = document.getElementById('btn-close-riddle');
+      const riddleModal = document.getElementById('riddle-modal');
+      const btnMute = document.getElementById('btn-mute');
+      const muteLabel = document.getElementById('mute-label');
+      const btnLeft = document.getElementById('btn-left');
+      const btnRight = document.getElementById('btn-right');
+      const btnReset = document.getElementById('btn-reset');
+      const btnReplay = document.getElementById('btn-replay');
+
+      const statusReadout = document.getElementById('status-readout');
+      const canvasFrame = document.getElementById('canvas-frame');
+      const readyBadge = document.getElementById('ready-badge');
+      const readyText = document.getElementById('ready-text');
+      const tiltDot = document.getElementById('tilt-dot');
+      const tiltQueuedLabel = document.getElementById('tilt-queued-label');
+      const roamingMouse = document.getElementById('roaming-mouse');
+      const mouseFxLayer = document.getElementById('mouse-fx-layer');
+      const congratsWhisper = document.getElementById('congrats-whisper');
+
+      const starCanvas = document.getElementById('starfield-canvas');
+      const starCtx = starCanvas.getContext('2d');
+      const gridCanvas = document.getElementById('grid-canvas');
+      const gridCtx = gridCanvas.getContext('2d');
+
+      /* ==============================================================
+         Web Audio Synthesizer (Zero External Libraries)
+         ============================================================== */
+      const audio = {
+        ctx: null,
+        muted: false,
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(() => {});
+            }
+          } catch (_) { /* ignore */ }
+        },
+        tone(freq, delay, duration, peak, type = 'sine') {
+          if (this.muted || !this.ctx) return;
+          try {
+            const start = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(peak, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + duration + 0.04);
+          } catch (_) { /* ignore */ }
+        },
+        playTurnTick() {
+          this.tone(740, 0, 0.07, 0.035, 'triangle');
+        },
+        playNodeChime(stepIndex) {
+          // Gentle ascending pentatonic sparkle per star reached
+          const scale = [392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 783.99, 880.0, 987.77];
+          const f = scale[Math.min(stepIndex, scale.length - 1)];
+          this.tone(f, 0, 0.28, 0.055, 'sine');
+          this.tone(f * 2, 0.01, 0.18, 0.02, 'sine');
+        },
+        playError() {
+          this.tone(190, 0, 0.28, 0.075, 'triangle');
+          this.tone(142, 0.08, 0.34, 0.07, 'sine');
+        },
+        playWin() {
+          // Pleasant ascending 3-note celestial chime
+          this.tone(523.25, 0.00, 0.65, 0.08, 'sine');
+          this.tone(1046.5, 0.00, 0.42, 0.025, 'sine');
+          this.tone(659.25, 0.20, 0.72, 0.085, 'sine');
+          this.tone(1318.5, 0.20, 0.48, 0.028, 'sine');
+          this.tone(783.99, 0.42, 1.05, 0.095, 'sine');
+          this.tone(1567.98, 0.42, 0.75, 0.03, 'sine');
+        },
+        playMouseSqueak() {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1650, now);
+            osc.frequency.exponentialRampToValueAtTime(2950, now + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(2100, now + 0.12);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.085, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } catch (_) { /* ignore */ }
+        }
+      };
+
+      /* ==============================================================
+         Ambient Background Starfield
+         ============================================================== */
+      let bgStars = [];
+      let bgWidth = 0;
+      let bgHeight = 0;
+
+      function initStarfield() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        bgWidth = window.innerWidth;
+        bgHeight = window.innerHeight;
+        starCanvas.width = Math.max(1, Math.round(bgWidth * dpr));
+        starCanvas.height = Math.max(1, Math.round(bgHeight * dpr));
+        starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(110, Math.max(60, Math.round((bgWidth * bgHeight) / 6800)));
+        const hues = ['#F1F5F9', '#E0F2FE', '#BAE6FD', '#FEF3C7'];
+        bgStars = Array.from({ length: count }, () => ({
+          x: Math.random() * bgWidth,
+          y: Math.random() * bgHeight,
+          r: 0.6 + Math.random() * 1.45,
+          baseAlpha: 0.22 + Math.random() * 0.55,
+          twinkleSpeed: 0.4 + Math.random() * 1.3,
+          phase: Math.random() * Math.PI * 2,
+          color: hues[Math.floor(Math.random() * hues.length)]
+        }));
+      }
+
+      function drawStarfield(timeSec) {
+        starCtx.clearRect(0, 0, bgWidth, bgHeight);
+        for (const s of bgStars) {
+          const alpha = s.baseAlpha * (0.62 + 0.38 * Math.sin(timeSec * s.twinkleSpeed + s.phase));
+          starCtx.globalAlpha = alpha;
+          starCtx.fillStyle = s.color;
+          starCtx.beginPath();
+          starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          starCtx.fill();
+        }
+        starCtx.globalAlpha = 1;
+      }
+
+      /* ==============================================================
+         Game State
+         ============================================================== */
+      const state = {
+        activeScreen: 'riddle',
+        phase: 'idle', // idle | ready | moving | error | won | paused
+        pausedFromPhase: 'moving',
+        visited: [],
+        dir: { dx: 1, dy: 0 }, // Starts moving Right from (0, 2)
+        fromNode: { col: 0, row: 2 },
+        toNode: { col: 1, row: 2 },
+        phaseStartTime: 0,
+        lastNodeArrivalTime: 0,
+        stepElapsedBeforePause: 0,
+        queuedTurn: 0,        // -1 = Left (CCW), 0 = Straight, 1 = Right (CW)
+        manualTurnLocked: false,
+        lastGamma: null,
+        sensorActive: false,
+        sensorListening: false,
+        particles: [],
+        cometTrail: [],
+        errorFlashStart: 0,
+        retryTimer: null,
+        winTimer: null,
+        lastFrameTime: 0
+      };
+
+      /* ==============================================================
+         Direction & Grid Math
+         ============================================================== */
+      function rotateDir(dir, turn) {
+        // Screen coords: +x right, +y down
+        if (turn === -1) {
+          // Left (Counter-Clockwise on screen)
+          return { dx: dir.dy, dy: -dir.dx };
+        }
+        if (turn === 1) {
+          // Right (Clockwise on screen)
+          return { dx: -dir.dy, dy: dir.dx };
+        }
+        return { dx: dir.dx, dy: dir.dy };
+      }
+
+      function inBounds(node) {
+        return node.col >= 0 && node.col < GRID_SIZE && node.row >= 0 && node.row < GRID_SIZE;
+      }
+
+      function isVisited(node) {
+        return state.visited.some((v) => v.col === node.col && v.row === node.row);
+      }
+
+      function matchesTargetPath() {
+        if (state.visited.length !== TARGET_PATH.length) return false;
+        return TARGET_PATH.every(
+          (t, i) => state.visited[i].col === t.col && state.visited[i].row === t.row
+        );
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      /* ==============================================================
+         UI Helpers
+         ============================================================== */
+      function showScreen(name) {
+        state.activeScreen = name;
+        Object.entries(screens).forEach(([key, el]) => {
+          el.classList.toggle('active', key === name);
+        });
+      }
+
+      function setStatus(text, variant = 'normal') {
+        statusReadout.textContent = text;
+        statusReadout.classList.remove('is-error', 'is-win');
+        if (variant === 'error') statusReadout.classList.add('is-error');
+        if (variant === 'win') statusReadout.classList.add('is-win');
+      }
+
+      function updateTurnUI() {
+        btnLeft.classList.toggle('is-queued', state.queuedTurn === -1);
+        btnRight.classList.toggle('is-queued', state.queuedTurn === 1);
+
+        if (state.queuedTurn === -1) {
+          tiltQueuedLabel.textContent = 'LEFT QUEUED';
+          tiltQueuedLabel.style.color = '#38BDF8';
+        } else if (state.queuedTurn === 1) {
+          tiltQueuedLabel.textContent = 'RIGHT QUEUED';
+          tiltQueuedLabel.style.color = '#38BDF8';
+        } else {
+          tiltQueuedLabel.textContent = state.sensorActive ? 'STRAIGHT' : 'TAP OR TILT';
+          tiltQueuedLabel.style.color = '#94A3B8';
+        }
+      }
+
+      function updateTiltGauge(gammaDeg) {
+        // Map -45°..+45° to 6%..94%
+        const clamped = Math.max(-45, Math.min(45, gammaDeg));
+        const pct = 50 + (clamped / 45) * 44;
+        tiltDot.style.left = `${pct.toFixed(1)}%`;
+        tiltDot.classList.toggle('is-active', Math.abs(gammaDeg) > TILT_THRESHOLD_DEG);
+      }
+
+      function queueTurn(turn, isManual = false) {
+        if (state.phase !== 'ready' && state.phase !== 'moving') return;
+        const prev = state.queuedTurn;
+        state.queuedTurn = turn;
+        if (isManual) {
+          state.manualTurnLocked = true;
+          updateTiltGauge(turn * 30);
+        }
+        if (prev !== turn && turn !== 0) {
+          audio.playTurnTick();
+        }
+        updateTurnUI();
+      }
+
+      /* ==============================================================
+         DeviceOrientation (Android Chrome + iOS 13+ safe handling)
+         ============================================================== */
+      function onDeviceOrientation(event) {
+        if (event.gamma === null || typeof event.gamma !== 'number' || Number.isNaN(event.gamma)) {
+          return;
+        }
+        state.sensorActive = true;
+        state.lastGamma = event.gamma;
+
+        if (state.activeScreen !== 'game') return;
+        if (state.phase !== 'ready' && state.phase !== 'moving') return;
+
+        // Avoid overwriting a manual button/key turn for this step
+        if (state.manualTurnLocked) return;
+
+        // Brief grace period right after arriving at a node so a slight tilt doesn't double-turn
+        const now = performance.now();
+        if (state.phase === 'moving' && now - state.lastNodeArrivalTime < TILT_GRACE_AFTER_NODE) {
+          updateTiltGauge(event.gamma);
+          return;
+        }
+
+        const gamma = event.gamma;
+        updateTiltGauge(gamma);
+
+        if (gamma < -TILT_THRESHOLD_DEG) {
+          queueTurn(-1, false);
+        } else if (gamma > TILT_THRESHOLD_DEG) {
+          queueTurn(1, false);
+        } else {
+          queueTurn(0, false);
+        }
+      }
+
+      function attachOrientationListener() {
+        if (state.sensorListening) return;
+        if (typeof window.DeviceOrientationEvent !== 'undefined') {
+          window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
+          state.sensorListening = true;
+        }
+      }
+
+      async function requestMotionPermissionIfNeeded() {
+        if (
+          typeof window.DeviceOrientationEvent !== 'undefined' &&
+          typeof window.DeviceOrientationEvent.requestPermission === 'function'
+        ) {
+          try {
+            const res = await window.DeviceOrientationEvent.requestPermission();
+            if (res === 'granted') {
+              attachOrientationListener();
+            }
+          } catch (_) {
+            // Permission denied or dismissed — failsafe buttons still work
+          }
+        } else {
+          attachOrientationListener();
+        }
+      }
+
+      /* ==============================================================
+         Game Flow: Start, Reset, Error, Win
+         ============================================================== */
+      function clearPendingTimers() {
+        if (state.retryTimer) {
+          clearTimeout(state.retryTimer);
+          state.retryTimer = null;
+        }
+        if (state.winTimer) {
+          clearTimeout(state.winTimer);
+          state.winTimer = null;
+        }
+      }
+
+      function resetGame() {
+        clearPendingTimers();
+        canvasFrame.classList.remove('is-error', 'is-win');
+
+        state.visited = [{ col: 0, row: 2 }];
+        state.dir = { dx: 1, dy: 0 };
+        state.fromNode = { col: 0, row: 2 };
+        state.toNode = { col: 1, row: 2 };
+        state.queuedTurn = 0;
+        state.manualTurnLocked = false;
+        state.cometTrail = [];
+        state.particles = [];
+        state.phase = 'ready';
+        state.phaseStartTime = performance.now();
+        state.lastNodeArrivalTime = state.phaseStartTime;
+        state.stepElapsedBeforePause = 0;
+
+        readyText.textContent = 'READY';
+        readyBadge.classList.add('is-visible');
+        setStatus(state.sensorActive ? 'HOLD PHONE FLAT' : 'ALIGNING STARS...');
+        updateTiltGauge(0);
+        updateTurnUI();
+      }
+
+      function triggerError(message = 'CONSTELLATION BROKEN — RETRYING...') {
+        if (state.phase === 'error' || state.phase === 'won') return;
+        state.phase = 'error';
+        state.errorFlashStart = performance.now();
+        readyBadge.classList.remove('is-visible');
+        canvasFrame.classList.add('is-error');
+        setStatus(message, 'error');
+        audio.playError();
+        try {
+          if (navigator.vibrate) navigator.vibrate(150);
+        } catch (_) { /* ignore */ }
+
+        state.retryTimer = setTimeout(() => {
+          if (state.activeScreen === 'game') {
+            resetGame();
+          }
+        }, RETRY_DELAY_MS);
+      }
+
+      function spawnWinParticles() {
+        const size = gridCanvas.clientWidth || 340;
+        const count = 58;
+        state.particles = [];
+
+        for (let i = 0; i < count; i++) {
+          // Burst evenly from nodes along the completed S path
+          const node = TARGET_PATH[i % TARGET_PATH.length];
+          const pos = gridToPx(node.col, node.row, size);
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 35 + Math.random() * 140;
+          const isGold = Math.random() > 0.42;
+          state.particles.push({
+            x: pos.x,
+            y: pos.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: 1.4 + Math.random() * 2.8,
+            life: 0,
+            maxLife: 0.9 + Math.random() * 0.75,
+            color: isGold ? '#FDE68A' : '#38BDF8'
+          });
+        }
+      }
+
+      /* ==============================================================
+         Rapidly Scurrying Silhouette Mouse (Unlocked Screen)
+         ============================================================== */
+      const MOUSE_TEASE_LINES = [
+        'Quick, right?',
+        'Not quite that one\u2026',
+        'Squeak! Keep looking.',
+        'Missed me!',
+        'Eyes off the glass\u2026',
+        'Still chasing pixels?'
+      ];
+
+      const mouseState = {
+        active: false,
+        rafId: null,
+        lastTime: 0,
+        x: 120,
+        y: 120,
+        lastTrackX: 120,
+        lastTrackY: 120,
+        angle: 0,
+        targetAngle: 0,
+        speed: 420,
+        baseSpeed: 420,
+        turnTimer: 0,
+        boostTimer: 0,
+        tapCount: 0,
+        whisperTimer: null
+      };
+
+      function spawnUnlockSparks() {
+        if (!mouseFxLayer) return;
+        const cx = window.innerWidth * 0.5;
+        const cy = window.innerHeight * 0.45;
+        const count = 24;
+
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement('span');
+          spark.className = i % 2 === 0 ? 'star-spark' : 'star-spark is-cyan';
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+          const dist = 90 + Math.random() * 190;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist - 20;
+          const dur = 1.4 + Math.random() * 1.1;
+          const delay = Math.random() * 0.25;
+
+          spark.style.left = `${cx}px`;
+          spark.style.top = `${cy}px`;
+          spark.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+          spark.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+          spark.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+          spark.style.setProperty('--delay', `${delay.toFixed(2)}s`);
+
+          mouseFxLayer.appendChild(spark);
+          spark.addEventListener('animationend', () => spark.remove(), { once: true });
+        }
+      }
+
+      function spawnMouseTrack(x, y) {
+        if (!mouseFxLayer) return;
+        const dot = document.createElement('span');
+        dot.className = 'mouse-track';
+        dot.style.left = `${x.toFixed(1)}px`;
+        dot.style.top = `${y.toFixed(1)}px`;
+        mouseFxLayer.appendChild(dot);
+        dot.addEventListener('animationend', () => dot.remove(), { once: true });
+      }
+
+      function spawnTapRipple(x, y) {
+        if (!mouseFxLayer) return;
+        const ring = document.createElement('span');
+        ring.className = 'tap-ripple';
+        ring.style.left = `${x.toFixed(1)}px`;
+        ring.style.top = `${y.toFixed(1)}px`;
+        mouseFxLayer.appendChild(ring);
+        ring.addEventListener('animationend', () => ring.remove(), { once: true });
+      }
+
+      function showWhisperTease() {
+        if (!congratsWhisper) return;
+        const msg = MOUSE_TEASE_LINES[mouseState.tapCount % MOUSE_TEASE_LINES.length];
+        mouseState.tapCount += 1;
+        congratsWhisper.textContent = msg;
+        congratsWhisper.classList.add('is-tease');
+        if (mouseState.whisperTimer) clearTimeout(mouseState.whisperTimer);
+        mouseState.whisperTimer = setTimeout(() => {
+          congratsWhisper.classList.remove('is-tease');
+        }, 1500);
+      }
+
+      function startMouseAnimation() {
+        if (!roamingMouse) return;
+        stopMouseAnimation();
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scaleFactor = Math.max(0.95, Math.min(1.35, Math.hypot(vw, vh) / 1100));
+
+        mouseState.active = true;
+        mouseState.tapCount = 0;
+        mouseState.baseSpeed = 410 * scaleFactor;
+        mouseState.speed = mouseState.baseSpeed;
+        mouseState.x = Math.max(70, Math.min(vw - 70, vw * 0.22));
+        mouseState.y = Math.max(70, Math.min(vh - 70, vh * 0.22));
+        mouseState.lastTrackX = mouseState.x;
+        mouseState.lastTrackY = mouseState.y;
+        mouseState.angle = Math.random() * Math.PI * 2;
+        mouseState.targetAngle = mouseState.angle;
+        mouseState.turnTimer = 0.22;
+        mouseState.boostTimer = 0;
+        mouseState.lastTime = performance.now();
+
+        if (congratsWhisper) {
+          congratsWhisper.textContent = '';
+          congratsWhisper.classList.remove('is-tease');
+        }
+        spawnUnlockSparks();
+
+        const step = (now) => {
+          if (!mouseState.active) return;
+          const dt = Math.min(0.05, Math.max(0.001, (now - mouseState.lastTime) / 1000));
+          mouseState.lastTime = now;
+
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const elW = roamingMouse.offsetWidth || 84;
+          const elH = roamingMouse.offsetHeight || 36;
+          const pad = Math.max(36, Math.min(54, elW * 0.62));
+
+          mouseState.turnTimer -= dt;
+          if (mouseState.turnTimer <= 0) {
+            const delta = (Math.random() - 0.5) * Math.PI * 1.45;
+            mouseState.targetAngle = mouseState.angle + delta;
+            mouseState.turnTimer = 0.16 + Math.random() * 0.42;
+            mouseState.speed = mouseState.baseSpeed * (0.85 + Math.random() * 0.72);
+          }
+
+          if (mouseState.boostTimer > 0) {
+            mouseState.boostTimer -= dt;
+          }
+
+          if (mouseState.x < pad || mouseState.x > w - pad || mouseState.y < pad || mouseState.y > h - pad) {
+            const cx = w * (0.3 + Math.random() * 0.4);
+            const cy = h * (0.3 + Math.random() * 0.4);
+            mouseState.targetAngle = Math.atan2(cy - mouseState.y, cx - mouseState.x);
+            mouseState.turnTimer = 0.22;
+          }
+
+          let diff = mouseState.targetAngle - mouseState.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const turnRate = mouseState.boostTimer > 0 ? 18 : 11.5;
+          mouseState.angle += diff * Math.min(1, turnRate * dt);
+
+          const activeSpeed = mouseState.boostTimer > 0 ? mouseState.baseSpeed * 1.85 : mouseState.speed;
+          mouseState.x += Math.cos(mouseState.angle) * activeSpeed * dt;
+          mouseState.y += Math.sin(mouseState.angle) * activeSpeed * dt;
+
+          mouseState.x = Math.max(22, Math.min(w - 22, mouseState.x));
+          mouseState.y = Math.max(22, Math.min(h - 22, mouseState.y));
+
+          if (Math.hypot(mouseState.x - mouseState.lastTrackX, mouseState.y - mouseState.lastTrackY) >= 42) {
+            spawnMouseTrack(mouseState.x - Math.cos(mouseState.angle) * 20, mouseState.y - Math.sin(mouseState.angle) * 20);
+            mouseState.lastTrackX = mouseState.x;
+            mouseState.lastTrackY = mouseState.y;
+          }
+
+          const deg = (mouseState.angle * 180) / Math.PI;
+          const drawX = mouseState.x - elW * 0.5;
+          const drawY = mouseState.y - elH * 0.5;
+          roamingMouse.style.transform = `translate3d(${drawX.toFixed(1)}px, ${drawY.toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg)`;
+
+          mouseState.rafId = requestAnimationFrame(step);
+        };
+
+        mouseState.rafId = requestAnimationFrame(step);
+      }
+
+      function stopMouseAnimation() {
+        mouseState.active = false;
+        if (mouseState.rafId) {
+          cancelAnimationFrame(mouseState.rafId);
+          mouseState.rafId = null;
+        }
+        if (mouseState.whisperTimer) {
+          clearTimeout(mouseState.whisperTimer);
+          mouseState.whisperTimer = null;
+        }
+      }
+
+      function triggerWin() {
+        if (state.phase === 'won') return;
+        state.phase = 'won';
+        readyBadge.classList.remove('is-visible');
+        canvasFrame.classList.add('is-win');
+        setStatus('CONSTELLATION ALIGNED', 'win');
+        audio.playWin();
+        spawnWinParticles();
+
+        state.winTimer = setTimeout(() => {
+          if (state.activeScreen === 'game') {
+            showScreen('unlocked');
+            startMouseAnimation();
+          }
+        }, WIN_TRANSITION_MS);
+      }
+
+      function advanceFromNode() {
+        const arrived = { col: state.toNode.col, row: state.toNode.row };
+
+        // Check if move went out of bounds or collided with visited star
+        if (!inBounds(arrived) || isVisited(arrived)) {
+          triggerError('CONSTELLATION BROKEN — RETRYING...');
+          return;
+        }
+
+        state.visited.push(arrived);
+        audio.playNodeChime(state.visited.length - 1);
+
+        // Win check: exact match against TARGET_PATH
+        if (matchesTargetPath()) {
+          state.fromNode = arrived;
+          state.toNode = arrived;
+          triggerWin();
+          return;
+        }
+
+        // If all 9 stars visited in the wrong order, reset with clear feedback
+        if (state.visited.length === TARGET_PATH.length) {
+          triggerError('WRONG CONSTELLATION — RETRYING...');
+          return;
+        }
+
+        // Apply queued turn and immediately reset queue so holding a slight tilt doesn't double-turn unintentionally
+        state.dir = rotateDir(state.dir, state.queuedTurn);
+        state.queuedTurn = 0;
+        state.manualTurnLocked = false;
+        state.lastNodeArrivalTime = performance.now();
+        if (!state.sensorActive) {
+          updateTiltGauge(0);
+        }
+        updateTurnUI();
+
+        state.fromNode = arrived;
+        state.toNode = { col: arrived.col + state.dir.dx, row: arrived.row + state.dir.dy };
+        state.phaseStartTime = performance.now();
+        state.stepElapsedBeforePause = 0;
+
+        setStatus(state.sensorActive ? 'HOLD PHONE FLAT' : 'ALIGNING STARS...');
+      }
+
+      function stepSimulation(now, dt) {
+        // Update particles
+        if (state.particles.length > 0) {
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const p = state.particles[i];
+            p.life += dt;
+            if (p.life >= p.maxLife) {
+              state.particles.splice(i, 1);
+              continue;
+            }
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= 0.96;
+            p.vy *= 0.96;
+          }
+        }
+
+        if (state.activeScreen !== 'game') return;
+
+        if (state.phase === 'ready') {
+          const elapsed = now - state.phaseStartTime;
+          if (elapsed >= READY_DELAY_MS) {
+            state.phase = 'moving';
+            state.phaseStartTime = now;
+            state.lastNodeArrivalTime = now;
+            state.stepElapsedBeforePause = 0;
+            readyBadge.classList.remove('is-visible');
+            setStatus('ALIGNING STARS...');
+          }
+        } else if (state.phase === 'moving') {
+          const elapsed = state.stepElapsedBeforePause + (now - state.phaseStartTime);
+          if (elapsed >= STEP_DURATION_MS) {
+            advanceFromNode();
+          }
+        }
+      }
+
+      /* ==============================================================
+         Grid Canvas Rendering (DPR-crisp)
+         ============================================================== */
+      let gridCssSize = 0;
+
+      function syncGridCanvas() {
+        const rect = gridCanvas.getBoundingClientRect();
+        const cssSize = Math.max(100, Math.round(rect.width));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(cssSize * dpr);
+        const targetH = Math.round(cssSize * dpr);
+        if (gridCanvas.width !== targetW || gridCanvas.height !== targetH) {
+          gridCanvas.width = targetW;
+          gridCanvas.height = targetH;
+        }
+        gridCssSize = cssSize;
+        gridCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function gridToPx(col, row, size = gridCssSize) {
+        const pad = size * 0.19;
+        const step = (size - pad * 2) / (GRID_SIZE - 1);
+        return {
+          x: pad + col * step,
+          y: pad + row * step
+        };
+      }
+
+      function drawStarShape(ctx, cx, cy, outerR, innerR, points = 4) {
+        ctx.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = (i * Math.PI) / points - Math.PI / 2;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function drawDottedArrow(ctx, x1, y1, x2, y2, color, alpha) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const headLen = 9;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGridScene(now) {
+        if (state.activeScreen !== 'game') return;
+        syncGridCanvas();
+
+        const size = gridCssSize;
+        const ctx = gridCtx;
+        ctx.clearRect(0, 0, size, size);
+
+        const pad = size * 0.19;
+        const step = (size - pad * 2) / (GRID_SIZE - 1);
+        const center = size * 0.5;
+        const timeSec = now * 0.001;
+
+        // 1. Subtle Celestial Rings & Faint Grid Lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(center, center, step * 1.42, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([3, 7]);
+        ctx.beginPath();
+        ctx.arc(center, center, step * 0.98, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+        for (let i = 0; i < GRID_SIZE; i++) {
+          const pA = gridToPx(i, 0, size);
+          const pB = gridToPx(i, GRID_SIZE - 1, size);
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+
+          const hA = gridToPx(0, i, size);
+          const hB = gridToPx(GRID_SIZE - 1, i, size);
+          ctx.beginPath();
+          ctx.moveTo(hA.x, hA.y);
+          ctx.lineTo(hB.x, hB.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 2. Compute active comet position
+        let cometPos = gridToPx(state.fromNode.col, state.fromNode.row, size);
+        let progress = 0;
+        if (state.phase === 'moving') {
+          const elapsed = state.stepElapsedBeforePause + (now - state.phaseStartTime);
+          progress = Math.max(0, Math.min(1, elapsed / STEP_DURATION_MS));
+          const eased = easeInOutCubic(progress);
+          const pFrom = gridToPx(state.fromNode.col, state.fromNode.row, size);
+          const pTo = gridToPx(state.toNode.col, state.toNode.row, size);
+          cometPos = {
+            x: pFrom.x + (pTo.x - pFrom.x) * eased,
+            y: pFrom.y + (pTo.y - pFrom.y) * eased
+          };
+        } else if (state.phase === 'paused') {
+          progress = Math.max(0, Math.min(1, state.stepElapsedBeforePause / STEP_DURATION_MS));
+          const eased = easeInOutCubic(progress);
+          const pFrom = gridToPx(state.fromNode.col, state.fromNode.row, size);
+          const pTo = gridToPx(state.toNode.col, state.toNode.row, size);
+          cometPos = {
+            x: pFrom.x + (pTo.x - pFrom.x) * eased,
+            y: pFrom.y + (pTo.y - pFrom.y) * eased
+          };
+        } else if (state.phase === 'error') {
+          const pFrom = gridToPx(state.fromNode.col, state.fromNode.row, size);
+          const pTo = gridToPx(state.toNode.col, state.toNode.row, size);
+          cometPos = {
+            x: pFrom.x + (pTo.x - pFrom.x) * 0.85,
+            y: pFrom.y + (pTo.y - pFrom.y) * 0.85
+          };
+        }
+
+        // 3. Draw Faint Pulsing Preview Arrow from Next Node (Crucial Usability Cue)
+        if (state.phase === 'ready' || state.phase === 'moving' || state.phase === 'paused') {
+          const nextNode = state.toNode;
+          const projectedDir = rotateDir(state.dir, state.queuedTurn);
+          const pulse = 0.42 + 0.32 * Math.sin(timeSec * 5.2);
+
+          if (inBounds(nextNode) && !isVisited(nextNode)) {
+            const pNext = gridToPx(nextNode.col, nextNode.row, size);
+            const afterNext = { col: nextNode.col + projectedDir.dx, row: nextNode.row + projectedDir.dy };
+            const isDanger = !inBounds(afterNext) || isVisited(afterNext);
+            const arrowLen = step * 0.46;
+            const arrowColor = isDanger ? '#FB7185' : (state.queuedTurn === 0 ? '#94A3B8' : '#38BDF8');
+
+            drawDottedArrow(
+              ctx,
+              pNext.x + projectedDir.dx * 16,
+              pNext.y + projectedDir.dy * 16,
+              pNext.x + projectedDir.dx * arrowLen,
+              pNext.y + projectedDir.dy * arrowLen,
+              arrowColor,
+              isDanger ? pulse : (state.queuedTurn === 0 ? pulse * 0.65 : pulse)
+            );
+          }
+
+          // Subtle active heading indicator during Ready state
+          if (state.phase === 'ready') {
+            const pStart = gridToPx(state.fromNode.col, state.fromNode.row, size);
+            const pNext = gridToPx(state.toNode.col, state.toNode.row, size);
+            drawDottedArrow(
+              ctx,
+              pStart.x + state.dir.dx * 18,
+              pStart.y + state.dir.dy * 18,
+              pNext.x - state.dir.dx * 18,
+              pNext.y - state.dir.dy * 18,
+              '#38BDF8',
+              0.48 + 0.25 * Math.sin(timeSec * 6)
+            );
+          }
+        }
+
+        // 4. Drawn Constellation Lines
+        if (state.visited.length > 0) {
+          const isError = state.phase === 'error';
+          const isWin = state.phase === 'won';
+          const lineColor = isError ? '#FB7185' : (isWin ? '#FDE68A' : '#38BDF8');
+          const glowColor = isError ? 'rgba(251, 113, 133, 0.7)' : (isWin ? 'rgba(56, 189, 248, 0.9)' : 'rgba(56, 189, 248, 0.75)');
+
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+
+          // Soft outer cyan halo on win
+          if (isWin) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.lineWidth = 10;
+            ctx.shadowColor = '#38BDF8';
+            ctx.shadowBlur = 24;
+            ctx.beginPath();
+            state.visited.forEach((n, idx) => {
+              const p = gridToPx(n.col, n.row, size);
+              if (idx === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.stroke();
+          }
+
+          // Primary luminous stroke
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = isWin ? 4.4 : 3.4;
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = isWin ? 18 : 14;
+          ctx.beginPath();
+          state.visited.forEach((n, idx) => {
+            const p = gridToPx(n.col, n.row, size);
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          if (state.phase === 'moving' || state.phase === 'paused' || state.phase === 'error') {
+            ctx.lineTo(cometPos.x, cometPos.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. All 9 Grid Stars
+        for (let row = 0; row < GRID_SIZE; row++) {
+          for (let col = 0; col < GRID_SIZE; col++) {
+            const p = gridToPx(col, row, size);
+            const visited = isVisited({ col, row });
+            const isTargetNext = state.phase !== 'won' && state.toNode.col === col && state.toNode.row === row;
+            const twinkle = 0.86 + 0.14 * Math.sin(timeSec * 2.4 + row * 1.7 + col * 2.3);
+
+            ctx.save();
+            if (visited) {
+              const color = state.phase === 'error' ? '#FB7185' : (state.phase === 'won' ? '#FDE68A' : '#38BDF8');
+              ctx.shadowColor = color;
+              ctx.shadowBlur = state.phase === 'won' ? 20 : 14;
+              ctx.fillStyle = color;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, state.phase === 'won' ? 6.8 : 5.8, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Bright star core
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Unvisited star with delicate 4-point flare
+              if (isTargetNext && (state.phase === 'ready' || state.phase === 'moving' || state.phase === 'paused')) {
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.34)';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 13 + Math.sin(timeSec * 5) * 2.5, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+
+              ctx.fillStyle = `rgba(241, 245, 249, ${0.72 * twinkle})`;
+              ctx.shadowColor = 'rgba(148, 163, 184, 0.5)';
+              ctx.shadowBlur = 8;
+              drawStarShape(ctx, p.x, p.y, 7.5 * twinkle, 2.1, 4);
+              ctx.fill();
+
+              ctx.fillStyle = 'rgba(241, 245, 249, 0.9)';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        // 6. Active Warm Comet Gold Star
+        if (state.phase !== 'won') {
+          if (state.phase === 'moving') {
+            state.cometTrail.push({ x: cometPos.x, y: cometPos.y, age: 0 });
+            if (state.cometTrail.length > 14) state.cometTrail.shift();
+          }
+
+          // Trailing comet embers
+          for (let i = state.cometTrail.length - 1; i >= 0; i--) {
+            const tr = state.cometTrail[i];
+            tr.age += 0.04;
+            if (tr.age >= 1) {
+              state.cometTrail.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = (1 - tr.age) * 0.45;
+            ctx.fillStyle = state.phase === 'error' ? '#FB7185' : '#FDE68A';
+            ctx.beginPath();
+            ctx.arc(tr.x, tr.y, 4.2 * (1 - tr.age), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Main active star
+          const activeColor = state.phase === 'error' ? '#FB7185' : '#FDE68A';
+          const haloRadius = 15 + Math.sin(timeSec * 7) * 2.5;
+          ctx.save();
+          const grad = ctx.createRadialGradient(cometPos.x, cometPos.y, 1, cometPos.x, cometPos.y, haloRadius);
+          grad.addColorStop(0, activeColor);
+          grad.addColorStop(0.45, state.phase === 'error' ? 'rgba(251, 113, 133, 0.42)' : 'rgba(253, 230, 138, 0.42)');
+          grad.addColorStop(1, 'rgba(253, 230, 138, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cometPos.x, cometPos.y, haloRadius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowColor = activeColor;
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = activeColor;
+          drawStarShape(ctx, cometPos.x, cometPos.y, 10.5, 3.8, 4);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(cometPos.x, cometPos.y, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 7. Win Celebration Particles
+        for (const p of state.particles) {
+          const alpha = Math.max(0, 1 - p.life / p.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * alpha + 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* ==============================================================
+         Main Animation Loop
+         ============================================================== */
+      function frame(now) {
+        if (!state.lastFrameTime) state.lastFrameTime = now;
+        const dt = Math.min(0.05, Math.max(0.001, (now - state.lastFrameTime) / 1000));
+        state.lastFrameTime = now;
+
+        drawStarfield(now * 0.001);
+        stepSimulation(now, dt);
+        drawGridScene(now);
+
+        requestAnimationFrame(frame);
+      }
+
+      /* ==============================================================
+         Event Wiring
+         ============================================================== */
+      btnStart.addEventListener('click', async () => {
+        audio.unlock();
+        audio.playTurnTick();
+
+        // Attempt portrait orientation lock gracefully
+        try {
+          if (screen.orientation && typeof screen.orientation.lock === 'function') {
+            screen.orientation.lock('portrait').catch(() => {});
+          }
+        } catch (_) { /* ignore */ }
+
+        await requestMotionPermissionIfNeeded();
+        showScreen('game');
+        resetGame();
+      });
+
+      btnLeft.addEventListener('click', () => {
+        audio.unlock();
+        queueTurn(-1, true);
+      });
+
+      btnRight.addEventListener('click', () => {
+        audio.unlock();
+        queueTurn(1, true);
+      });
+
+      btnReset.addEventListener('click', () => {
+        audio.unlock();
+        audio.playTurnTick();
+        resetGame();
+      });
+
+      btnReplay.addEventListener('click', () => {
+        audio.unlock();
+        audio.playTurnTick();
+        stopMouseAnimation();
+        showScreen('game');
+        resetGame();
+      });
+
+      if (roamingMouse) {
+        roamingMouse.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          audio.unlock();
+          audio.playMouseSqueak();
+          spawnTapRipple(e.clientX || mouseState.x, e.clientY || mouseState.y);
+          showWhisperTease();
+          mouseState.targetAngle = Math.random() * Math.PI * 2;
+          mouseState.boostTimer = 0.75;
+          mouseState.turnTimer = 0.28;
+        });
+      }
+
+      btnMute.addEventListener('click', () => {
+        audio.unlock();
+        audio.muted = !audio.muted;
+        btnMute.classList.toggle('is-muted', audio.muted);
+        muteLabel.textContent = audio.muted ? 'SFX Off' : 'SFX On';
+        if (!audio.muted) audio.playTurnTick();
+      });
+
+      // Riddle modal pauses the game smoothly while open
+      function openRiddleModal() {
+        if (state.phase === 'moving' || state.phase === 'ready') {
+          state.pausedFromPhase = state.phase;
+          if (state.phase === 'moving') {
+            state.stepElapsedBeforePause += performance.now() - state.phaseStartTime;
+          }
+          state.phase = 'paused';
+        }
+        riddleModal.classList.add('open');
+      }
+
+      function closeRiddleModal() {
+        riddleModal.classList.remove('open');
+        if (state.phase === 'paused') {
+          state.phase = state.pausedFromPhase;
+          state.phaseStartTime = performance.now();
+        }
+      }
+
+      btnViewRiddle.addEventListener('click', openRiddleModal);
+      btnCloseRiddle.addEventListener('click', closeRiddleModal);
+      riddleModal.addEventListener('click', (e) => {
+        if (e.target === riddleModal) closeRiddleModal();
+      });
+
+      // Bonus desktop keyboard controls
+      window.addEventListener('keydown', (e) => {
+        if (riddleModal.classList.contains('open')) {
+          if (e.key === 'Escape') closeRiddleModal();
+          return;
+        }
+        if (state.activeScreen !== 'game') return;
+
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          audio.unlock();
+          queueTurn(-1, true);
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          audio.unlock();
+          queueTurn(1, true);
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          audio.unlock();
+          resetGame();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        initStarfield();
+        syncGridCanvas();
+      });
+
+      // Prevent iOS pinch/double-tap zoom on canvas stage
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
+      /* ==============================================================
+         Bootstrap
+         ============================================================== */
+      initStarfield();
+      requestAnimationFrame(frame);
+    })();
+  </script>
 </body>
 </html>
