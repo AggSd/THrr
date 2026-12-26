@@ -1578,8 +1578,8 @@
         targetX: 200,
         targetY: 400,
         angle: 0,
-        speed: 360,
-        baseSpeed: 360,
+        speed: 470,
+        baseSpeed: 470,
         boostTimer: 0,
         tapCount: 0,
         whisperTimer: null
@@ -1683,7 +1683,7 @@
 
         mouseState.active = true;
         mouseState.tapCount = 0;
-        mouseState.baseSpeed = 360 * scaleFactor;
+        mouseState.baseSpeed = 470 * scaleFactor;
         mouseState.speed = mouseState.baseSpeed;
         mouseState.x = Math.max(marginX, Math.min(vw - marginX, vw * 0.2));
         mouseState.y = Math.max(marginY, Math.min(vh - marginY, vh * 0.78));
@@ -1728,10 +1728,10 @@
           let diff = desiredAngle - mouseState.angle;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
-          const turnRate = mouseState.boostTimer > 0 ? 15 : 9.5;
+          const turnRate = mouseState.boostTimer > 0 ? 18 : 12;
           mouseState.angle += diff * Math.min(1, turnRate * dt);
 
-          const activeSpeed = mouseState.boostTimer > 0 ? mouseState.baseSpeed * 1.8 : mouseState.speed;
+          const activeSpeed = mouseState.boostTimer > 0 ? mouseState.baseSpeed * 1.9 : mouseState.speed;
           mouseState.x += Math.cos(mouseState.angle) * activeSpeed * dt;
           mouseState.y += Math.sin(mouseState.angle) * activeSpeed * dt;
 
