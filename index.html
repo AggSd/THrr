@@ -415,19 +415,37 @@
     .ready-badge.is-visible {
       opacity: 1;
       transform: scale(1);
+      pointer-events: auto;
     }
 
-    .ready-badge span {
-      padding: 8px 18px;
+    .start-grid-btn {
+      padding: 13px 34px;
       border-radius: 999px;
-      background: rgba(3, 6, 19, 0.78);
-      border: 1px solid rgba(253, 230, 138, 0.52);
+      border: 1.5px solid rgba(253, 230, 138, 0.78);
+      background:
+        linear-gradient(135deg, rgba(14, 116, 144, 0.94) 0%, rgba(3, 105, 161, 0.94) 60%, rgba(30, 64, 175, 0.94) 100%);
       color: var(--comet);
       font-family: var(--font-display);
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-size: 1.02rem;
+      font-weight: 700;
       letter-spacing: 0.22em;
-      box-shadow: 0 0 24px rgba(253, 230, 138, 0.26);
+      cursor: pointer;
+      box-shadow:
+        0 8px 30px rgba(2, 6, 23, 0.7),
+        0 0 26px rgba(253, 230, 138, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 120ms ease, filter 150ms ease, box-shadow 150ms ease;
+    }
+
+    .start-grid-btn:hover {
+      filter: brightness(1.08);
+      box-shadow:
+        0 10px 36px rgba(2, 6, 23, 0.75),
+        0 0 34px rgba(56, 189, 248, 0.45);
+    }
+
+    .start-grid-btn:active {
+      transform: scale(0.95);
     }
 
     /* Horizontal Tilt Gauge */
@@ -600,13 +618,18 @@
       50% { transform: scale(1.06); opacity: 1; }
     }
 
-    /* FX Layer for Fading Tracks, Star Sparks & Tap Ripples */
+    /* FX Layer for Fading Tracks, Star Sparks & Tap Ripples (Direct child of body) */
     .mouse-fx-layer {
       position: fixed;
       inset: 0;
-      z-index: 12;
+      z-index: 48;
       pointer-events: none;
       overflow: hidden;
+      display: none;
+    }
+
+    .mouse-fx-layer.is-visible {
+      display: block;
     }
 
     .mouse-track {
@@ -745,16 +768,19 @@
 
     .congrats-whisper {
       margin-top: 2px;
-      min-height: 1.2em;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
+      min-height: 1.4em;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
       color: var(--text-secondary);
       transition: opacity 180ms ease, color 180ms ease, transform 180ms ease;
     }
 
     .congrats-whisper.is-tease {
       color: var(--comet);
-      transform: scale(1.03);
+      font-weight: 600;
+      text-shadow: 0 0 12px rgba(253, 230, 138, 0.4);
+      transform: scale(1.04);
     }
 
     .replay-link {
@@ -775,19 +801,32 @@
       color: var(--cyan);
     }
 
-    /* Rapidly Scurrying Dark Grey Silhouette Mouse */
+    /* Rapidly Scurrying Dark Grey Silhouette Mouse (Direct child of body for true viewport roaming) */
     .roaming-mouse {
       position: fixed;
       top: 0;
       left: 0;
-      z-index: 30;
-      width: clamp(72px, 18vw, 96px);
+      z-index: 55;
+      width: clamp(74px, 19vw, 98px);
       height: auto;
       transform-origin: center center;
       will-change: transform;
       cursor: pointer;
       pointer-events: auto;
-      filter: drop-shadow(0 5px 12px rgba(2, 6, 23, 0.72)) drop-shadow(0 0 7px rgba(186, 230, 253, 0.24));
+      display: none;
+      touch-action: manipulation;
+      filter: drop-shadow(0 5px 12px rgba(2, 6, 23, 0.72)) drop-shadow(0 0 8px rgba(186, 230, 253, 0.28));
+    }
+
+    .roaming-mouse::before {
+      content: "";
+      position: absolute;
+      inset: -16px;
+      background: transparent;
+    }
+
+    .roaming-mouse.is-visible {
+      display: block;
     }
 
     .mouse-svg {
@@ -906,14 +945,14 @@
           </div>
           <p class="riddle-stanza">
             Two loyal souls await your return,<br>
-            With paws on the floor and treats to earn.<br>
+            With paws at your feet and treats to earn.<br>
             One is a friendly ghost, nose to the ground,<br>
             Chasing every scent with a baying sound.<br>
-            The other stands tall, your dark-coated guard,<br>
-            Alert and fierce in the quiet yard.
+            The other stands tall, dark-coated and true,<br>
+            Gentle and loyal, devoted to you.
           </p>
           <p class="riddle-stanza">
-            To unlock the stars, trace the first letter&rsquo;s bend&mdash;<br>
+            To unlock the stars, trace the first letter&rsquo;s bend,<br>
             Of the one who follows you, even in the sun, till the end.
           </p>
         </article>
@@ -949,8 +988,8 @@
         <div class="canvas-stage">
           <div id="canvas-frame" class="canvas-frame">
             <canvas id="grid-canvas" aria-label="3 by 3 Star Grid"></canvas>
-            <div id="ready-badge" class="ready-badge" aria-hidden="true">
-              <span id="ready-text">READY</span>
+            <div id="ready-badge" class="ready-badge is-visible">
+              <button type="button" id="btn-grid-start" class="start-grid-btn">START</button>
             </div>
           </div>
 
@@ -985,38 +1024,6 @@
         <div class="ambient-glow"></div>
       </div>
 
-      <div id="mouse-fx-layer" class="mouse-fx-layer" aria-hidden="true"></div>
-
-      <!-- Roaming Dark Grey Silhouette Mouse with Wiggly Tail -->
-      <div id="roaming-mouse" class="roaming-mouse" aria-hidden="true">
-        <svg viewBox="0 0 130 56" class="mouse-svg">
-          <g class="mouse-tail-pivot">
-            <path class="mouse-tail"
-              d="M 55 28 C 44 21, 34 36, 22 26 C 14 19, 7 25, 2 29" />
-          </g>
-          <path class="mouse-silhouette"
-            d="M 52 28
-               C 52 17, 63 11, 78 13
-               C 84 14, 88 15.5, 92 17
-               C 90 12.5, 92 8.5, 96 8.5
-               C 99.5 8.5, 101.5 12, 100.5 16.5
-               C 106 19, 112 23, 119 28
-               C 112 33, 106 37, 100.5 39.5
-               C 101.5 44, 99.5 47.5, 96 47.5
-               C 92 47.5, 90 43.5, 92 39
-               C 88 40.5, 84 42, 78 43
-               C 63 45, 52 39, 52 28 Z" />
-          <path class="mouse-ear-line" d="M 93.5 15.5 C 94.5 12, 97.5 12, 98.5 15.5" />
-          <path class="mouse-ear-line" d="M 93.5 40.5 C 94.5 44, 97.5 44, 98.5 40.5" />
-          <g class="mouse-whiskers">
-            <line x1="115" y1="26" x2="127" y2="20" />
-            <line x1="116" y1="27.5" x2="128" y2="26.5" />
-            <line x1="115" y1="30" x2="127" y2="36" />
-            <line x1="116" y1="28.5" x2="128" y2="29.5" />
-          </g>
-        </svg>
-      </div>
-
       <div class="glass-card unlocked-shell">
         <div class="s-badge" aria-hidden="true">
           <svg viewBox="0 0 100 100">
@@ -1044,20 +1051,51 @@
     </section>
   </main>
 
+  <!-- Full-Viewport Mouse & FX Layer (outside transformed screens so it never clips or vanishes) -->
+  <div id="mouse-fx-layer" class="mouse-fx-layer" aria-hidden="true"></div>
+  <div id="roaming-mouse" class="roaming-mouse" role="button" aria-label="Catch the mouse">
+    <svg viewBox="0 0 130 56" class="mouse-svg">
+      <g class="mouse-tail-pivot">
+        <path class="mouse-tail"
+          d="M 55 28 C 44 21, 34 36, 22 26 C 14 19, 7 25, 2 29" />
+      </g>
+      <path class="mouse-silhouette"
+        d="M 52 28
+           C 52 17, 63 11, 78 13
+           C 84 14, 88 15.5, 92 17
+           C 90 12.5, 92 8.5, 96 8.5
+           C 99.5 8.5, 101.5 12, 100.5 16.5
+           C 106 19, 112 23, 119 28
+           C 112 33, 106 37, 100.5 39.5
+           C 101.5 44, 99.5 47.5, 96 47.5
+           C 92 47.5, 90 43.5, 92 39
+           C 88 40.5, 84 42, 78 43
+           C 63 45, 52 39, 52 28 Z" />
+      <path class="mouse-ear-line" d="M 93.5 15.5 C 94.5 12, 97.5 12, 98.5 15.5" />
+      <path class="mouse-ear-line" d="M 93.5 40.5 C 94.5 44, 97.5 44, 98.5 40.5" />
+      <g class="mouse-whiskers">
+        <line x1="115" y1="26" x2="127" y2="20" />
+        <line x1="116" y1="27.5" x2="128" y2="26.5" />
+        <line x1="115" y1="30" x2="127" y2="36" />
+        <line x1="116" y1="28.5" x2="128" y2="29.5" />
+      </g>
+    </svg>
+  </div>
+
   <!-- Peek Riddle Modal -->
   <div id="riddle-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-riddle-title">
     <div class="glass-card modal-card">
       <h2 id="modal-riddle-title" class="modal-title">THE RIDDLE</h2>
       <p class="riddle-stanza">
         Two loyal souls await your return,<br>
-        With paws on the floor and treats to earn.<br>
+        With paws at your feet and treats to earn.<br>
         One is a friendly ghost, nose to the ground,<br>
         Chasing every scent with a baying sound.<br>
-        The other stands tall, your dark-coated guard,<br>
-        Alert and fierce in the quiet yard.
+        The other stands tall, dark-coated and true,<br>
+        Gentle and loyal, devoted to you.
       </p>
       <p class="riddle-stanza">
-        To unlock the stars, trace the first letter&rsquo;s bend&mdash;<br>
+        To unlock the stars, trace the first letter&rsquo;s bend,<br>
         Of the one who follows you, even in the sun, till the end.
       </p>
       <button type="button" id="btn-close-riddle" class="cta-btn modal-close">
@@ -1074,12 +1112,11 @@
          Constants & Target Constellation ("S" for Shadow)
          ============================================================== */
       const GRID_SIZE = 3;
-      const STEP_DURATION_MS = 900;     // Time to glide between adjacent stars
-      const READY_DELAY_MS = 900;       // Brief grace beat before first move
+      const STEP_DURATION_MS = 1650;    // Calm, unhurried glide between adjacent stars
       const RETRY_DELAY_MS = 1200;      // Delay after broken path flash
       const WIN_TRANSITION_MS = 1500;   // Delay after particle burst before Screen 3
       const TILT_THRESHOLD_DEG = 15;    // +/- gamma degrees to trigger turn
-      const TILT_GRACE_AFTER_NODE = 200;// Avoid accidental instant double-turn
+      const TILT_GRACE_AFTER_NODE = 260;// Avoid accidental instant double-turn
 
       const TARGET_PATH = [
         { col: 0, row: 2 }, // Start (Bottom-Left)
@@ -1116,7 +1153,7 @@
       const statusReadout = document.getElementById('status-readout');
       const canvasFrame = document.getElementById('canvas-frame');
       const readyBadge = document.getElementById('ready-badge');
-      const readyText = document.getElementById('ready-text');
+      const btnGridStart = document.getElementById('btn-grid-start');
       const tiltDot = document.getElementById('tilt-dot');
       const tiltQueuedLabel = document.getElementById('tilt-queued-label');
       const roamingMouse = document.getElementById('roaming-mouse');
@@ -1456,11 +1493,22 @@
         state.lastNodeArrivalTime = state.phaseStartTime;
         state.stepElapsedBeforePause = 0;
 
-        readyText.textContent = 'READY';
         readyBadge.classList.add('is-visible');
-        setStatus(state.sensorActive ? 'HOLD PHONE FLAT' : 'ALIGNING STARS...');
+        setStatus('TAP START WHEN READY');
         updateTiltGauge(0);
         updateTurnUI();
+      }
+
+      function startMoving() {
+        if (state.phase !== 'ready') return;
+        audio.unlock();
+        audio.playTurnTick();
+        state.phase = 'moving';
+        state.phaseStartTime = performance.now();
+        state.lastNodeArrivalTime = state.phaseStartTime;
+        state.stepElapsedBeforePause = 0;
+        readyBadge.classList.remove('is-visible');
+        setStatus('ALIGNING STARS...');
       }
 
       function triggerError(message = 'CONSTELLATION BROKEN — RETRYING...') {
@@ -1511,8 +1559,8 @@
          Rapidly Scurrying Silhouette Mouse (Unlocked Screen)
          ============================================================== */
       const MOUSE_TEASE_LINES = [
-        'Quick, right?',
         'Not quite that one\u2026',
+        'Quick, right?',
         'Squeak! Keep looking.',
         'Missed me!',
         'Eyes off the glass\u2026',
@@ -1527,15 +1575,38 @@
         y: 120,
         lastTrackX: 120,
         lastTrackY: 120,
+        targetX: 200,
+        targetY: 400,
         angle: 0,
-        targetAngle: 0,
-        speed: 420,
-        baseSpeed: 420,
-        turnTimer: 0,
+        speed: 360,
+        baseSpeed: 360,
         boostTimer: 0,
         tapCount: 0,
         whisperTimer: null
       };
+
+      function pickNextMouseWaypoint(w, h, marginX, marginY) {
+        const minDist = Math.hypot(w, h) * 0.34;
+        const preferBottom = mouseState.y < h * 0.5;
+        let tx = marginX;
+        let ty = marginY;
+
+        for (let attempt = 0; attempt < 8; attempt++) {
+          tx = marginX + Math.random() * Math.max(40, w - marginX * 2);
+          // Alternate halves frequently so the mouse genuinely explores the entire phone screen
+          if (attempt < 5) {
+            const bandMin = preferBottom ? h * 0.52 : marginY;
+            const bandMax = preferBottom ? h - marginY : h * 0.48;
+            ty = bandMin + Math.random() * Math.max(30, bandMax - bandMin);
+          } else {
+            ty = marginY + Math.random() * Math.max(40, h - marginY * 2);
+          }
+          if (Math.hypot(tx - mouseState.x, ty - mouseState.y) >= minDist) break;
+        }
+
+        mouseState.targetX = Math.max(marginX, Math.min(w - marginX, tx));
+        mouseState.targetY = Math.max(marginY, Math.min(h - marginY, ty));
+      }
 
       function spawnUnlockSparks() {
         if (!mouseFxLayer) return;
@@ -1594,28 +1665,32 @@
         if (mouseState.whisperTimer) clearTimeout(mouseState.whisperTimer);
         mouseState.whisperTimer = setTimeout(() => {
           congratsWhisper.classList.remove('is-tease');
-        }, 1500);
+        }, 2600);
       }
 
       function startMouseAnimation() {
-        if (!roamingMouse) return;
+        if (!roamingMouse || !mouseFxLayer) return;
         stopMouseAnimation();
 
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const scaleFactor = Math.max(0.95, Math.min(1.35, Math.hypot(vw, vh) / 1100));
+        const scaleFactor = Math.max(0.9, Math.min(1.3, Math.hypot(vw, vh) / 1100));
+        const marginX = 52;
+        const marginY = 56;
+
+        mouseFxLayer.classList.add('is-visible');
+        roamingMouse.classList.add('is-visible');
 
         mouseState.active = true;
         mouseState.tapCount = 0;
-        mouseState.baseSpeed = 410 * scaleFactor;
+        mouseState.baseSpeed = 360 * scaleFactor;
         mouseState.speed = mouseState.baseSpeed;
-        mouseState.x = Math.max(70, Math.min(vw - 70, vw * 0.22));
-        mouseState.y = Math.max(70, Math.min(vh - 70, vh * 0.22));
+        mouseState.x = Math.max(marginX, Math.min(vw - marginX, vw * 0.2));
+        mouseState.y = Math.max(marginY, Math.min(vh - marginY, vh * 0.78));
         mouseState.lastTrackX = mouseState.x;
         mouseState.lastTrackY = mouseState.y;
-        mouseState.angle = Math.random() * Math.PI * 2;
-        mouseState.targetAngle = mouseState.angle;
-        mouseState.turnTimer = 0.22;
+        pickNextMouseWaypoint(vw, vh, marginX, marginY);
+        mouseState.angle = Math.atan2(mouseState.targetY - mouseState.y, mouseState.targetX - mouseState.x);
         mouseState.boostTimer = 0;
         mouseState.lastTime = performance.now();
 
@@ -1630,45 +1705,41 @@
           const dt = Math.min(0.05, Math.max(0.001, (now - mouseState.lastTime) / 1000));
           mouseState.lastTime = now;
 
-          const w = window.innerWidth;
-          const h = window.innerHeight;
+          const w = document.documentElement.clientWidth || window.innerWidth;
+          const h = document.documentElement.clientHeight || window.innerHeight;
           const elW = roamingMouse.offsetWidth || 84;
           const elH = roamingMouse.offsetHeight || 36;
-          const pad = Math.max(36, Math.min(54, elW * 0.62));
+          const boundX = Math.max(46, Math.round(elW * 0.55));
+          const boundY = Math.max(50, Math.round(elH * 1.15));
 
-          mouseState.turnTimer -= dt;
-          if (mouseState.turnTimer <= 0) {
-            const delta = (Math.random() - 0.5) * Math.PI * 1.45;
-            mouseState.targetAngle = mouseState.angle + delta;
-            mouseState.turnTimer = 0.16 + Math.random() * 0.42;
-            mouseState.speed = mouseState.baseSpeed * (0.85 + Math.random() * 0.72);
+          const distToTarget = Math.hypot(mouseState.targetX - mouseState.x, mouseState.targetY - mouseState.y);
+          if (distToTarget < 48 ||
+              mouseState.targetX < boundX || mouseState.targetX > w - boundX ||
+              mouseState.targetY < boundY || mouseState.targetY > h - boundY) {
+            pickNextMouseWaypoint(w, h, boundX, boundY);
+            mouseState.speed = mouseState.baseSpeed * (0.85 + Math.random() * 0.55);
           }
 
           if (mouseState.boostTimer > 0) {
             mouseState.boostTimer -= dt;
           }
 
-          if (mouseState.x < pad || mouseState.x > w - pad || mouseState.y < pad || mouseState.y > h - pad) {
-            const cx = w * (0.3 + Math.random() * 0.4);
-            const cy = h * (0.3 + Math.random() * 0.4);
-            mouseState.targetAngle = Math.atan2(cy - mouseState.y, cx - mouseState.x);
-            mouseState.turnTimer = 0.22;
-          }
-
-          let diff = mouseState.targetAngle - mouseState.angle;
+          const desiredAngle = Math.atan2(mouseState.targetY - mouseState.y, mouseState.targetX - mouseState.x);
+          let diff = desiredAngle - mouseState.angle;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
-          const turnRate = mouseState.boostTimer > 0 ? 18 : 11.5;
+          const turnRate = mouseState.boostTimer > 0 ? 15 : 9.5;
           mouseState.angle += diff * Math.min(1, turnRate * dt);
 
-          const activeSpeed = mouseState.boostTimer > 0 ? mouseState.baseSpeed * 1.85 : mouseState.speed;
+          const activeSpeed = mouseState.boostTimer > 0 ? mouseState.baseSpeed * 1.8 : mouseState.speed;
           mouseState.x += Math.cos(mouseState.angle) * activeSpeed * dt;
           mouseState.y += Math.sin(mouseState.angle) * activeSpeed * dt;
 
-          mouseState.x = Math.max(22, Math.min(w - 22, mouseState.x));
-          mouseState.y = Math.max(22, Math.min(h - 22, mouseState.y));
+          // Keep strictly visible across the entire phone viewport
+          mouseState.x = Math.max(boundX, Math.min(w - boundX, mouseState.x));
+          mouseState.y = Math.max(boundY, Math.min(h - boundY, mouseState.y));
 
-          if (Math.hypot(mouseState.x - mouseState.lastTrackX, mouseState.y - mouseState.lastTrackY) >= 42) {
+          if (Math.hypot(mouseState.x - mouseState.lastTrackX, mouseState.y - mouseState.lastTrackY) >= 44) {
             spawnMouseTrack(mouseState.x - Math.cos(mouseState.angle) * 20, mouseState.y - Math.sin(mouseState.angle) * 20);
             mouseState.lastTrackX = mouseState.x;
             mouseState.lastTrackY = mouseState.y;
@@ -1694,6 +1765,11 @@
         if (mouseState.whisperTimer) {
           clearTimeout(mouseState.whisperTimer);
           mouseState.whisperTimer = null;
+        }
+        if (roamingMouse) roamingMouse.classList.remove('is-visible');
+        if (mouseFxLayer) {
+          mouseFxLayer.classList.remove('is-visible');
+          mouseFxLayer.innerHTML = '';
         }
       }
 
@@ -1777,17 +1853,7 @@
 
         if (state.activeScreen !== 'game') return;
 
-        if (state.phase === 'ready') {
-          const elapsed = now - state.phaseStartTime;
-          if (elapsed >= READY_DELAY_MS) {
-            state.phase = 'moving';
-            state.phaseStartTime = now;
-            state.lastNodeArrivalTime = now;
-            state.stepElapsedBeforePause = 0;
-            readyBadge.classList.remove('is-visible');
-            setStatus('ALIGNING STARS...');
-          }
-        } else if (state.phase === 'moving') {
+        if (state.phase === 'moving') {
           const elapsed = state.stepElapsedBeforePause + (now - state.phaseStartTime);
           if (elapsed >= STEP_DURATION_MS) {
             advanceFromNode();
@@ -2167,6 +2233,8 @@
         resetGame();
       });
 
+      btnGridStart.addEventListener('click', startMoving);
+
       btnLeft.addEventListener('click', () => {
         audio.unlock();
         queueTurn(-1, true);
@@ -2194,13 +2262,15 @@
       if (roamingMouse) {
         roamingMouse.addEventListener('pointerdown', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           audio.unlock();
           audio.playMouseSqueak();
           spawnTapRipple(e.clientX || mouseState.x, e.clientY || mouseState.y);
           showWhisperTease();
-          mouseState.targetAngle = Math.random() * Math.PI * 2;
+          const w = document.documentElement.clientWidth || window.innerWidth;
+          const h = document.documentElement.clientHeight || window.innerHeight;
+          pickNextMouseWaypoint(w, h, 52, 56);
           mouseState.boostTimer = 0.75;
-          mouseState.turnTimer = 0.28;
         });
       }
 
@@ -2246,7 +2316,10 @@
         }
         if (state.activeScreen !== 'game') return;
 
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        if ((e.key === ' ' || e.key === 'Enter') && state.phase === 'ready') {
+          e.preventDefault();
+          startMoving();
+        } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
           e.preventDefault();
           audio.unlock();
           queueTurn(-1, true);
