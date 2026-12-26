@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1D1A16">
+  <title>Coming Soon</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(181, 134, 54, 0.16), transparent 56%),
+        linear-gradient(180deg, #27221C 0%, #1B1713 100%);
+      color: #FAF6EE;
+      font-family: Georgia, 'Times New Roman', serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      padding: 40px 28px;
+      text-align: center;
+      background: rgba(42, 35, 29, 0.92);
+      border: 1px solid rgba(244, 220, 162, 0.45);
+      outline: 1px solid rgba(181, 134, 54, 0.28);
+      outline-offset: -6px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 60%;
+      margin: 0 auto 18px;
+      color: #F4DCA2;
+      font-size: 0.75rem;
+    }
+
+    .ornament span {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(244, 220, 162, 0.5), transparent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.9rem, 7vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #F4DCA2;
+    }
+
+    p {
+      margin: 14px 0 0;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #D9C6A3;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="ornament" aria-hidden="true">
+      <span></span><em>&diams;</em><span></span>
+    </div>
+    <h1>Coming Soon</h1>
+    <p>This phase isn&rsquo;t open yet. Check back soon.</p>
+  </main>
+</body>
+</html>
